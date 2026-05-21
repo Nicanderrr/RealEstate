@@ -17,9 +17,9 @@
             <p style="margin: 0 0 16px;">
                 <strong>Expected Time:</strong> {{ optional($visit->expected_time)->toDayDateTimeString() }}
             </p>
-            @if ($qrBinary && $qrMime === 'image/png')
+            @if ($qrBinary && $qrMime)
                 <div style="margin: 16px 0; padding: 16px; background: #0b1220; border-radius: 12px; text-align: center;">
-                    <img src="{{ $message->embedData($qrBinary, 'visit-qr.png', $qrMime) }}" alt="QR Code" style="width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 12px;" />
+                    <img src="{{ $message->embedData($qrBinary, 'visit-qr.' . $qrExtension, $qrMime) }}" alt="QR Code" style="width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 12px;" />
                 </div>
             @else
                 <p style="margin: 0 0 16px; color: #94a3b8;">

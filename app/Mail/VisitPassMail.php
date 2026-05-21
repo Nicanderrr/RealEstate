@@ -62,18 +62,20 @@ class VisitPassMail extends Mailable
         $meta = $parts[0];
         $payload = $parts[1];
 
-        if (!str_contains($meta, ';base64')) {
-            return;
-        }
-
+        $isBase64 = str_contains($meta, ';base64');
         $mime = str_replace(['data:', ';base64'], '', $meta);
-        $binary = base64_decode($payload, true);
-        if ($binary === false) {
+        $binary = $isBase64 ? base64_decode($payload, true) : urldecode($payload);
+        if ($binary === false || $binary === '') {
             return;
         }
 
         $extension = match ($mime) {
             'image/png' => 'png',
+            'image/svg+xml' => 'svg',
+            'image/jpeg' => 'jpg',
+            'image/jpg' => 'jpg',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
             default => null,
         };
 
