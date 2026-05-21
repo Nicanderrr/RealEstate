@@ -10,8 +10,12 @@ class QrCodeService
 {
     public function buildDataUri(string $data, int $size = 300): string
     {
-        $writer = extension_loaded('gd') ? new PngWriter() : new SvgWriter();
-        $builder = new Builder(writer: $writer);
+        $pngDataUri = $this->buildPngDataUri($data, $size);
+        if ($pngDataUri) {
+            return $pngDataUri;
+        }
+
+        $builder = new Builder(writer: new SvgWriter());
         $result = $builder->build(
             data: $data,
             size: $size,
@@ -27,13 +31,17 @@ class QrCodeService
             return null;
         }
 
-        $builder = new Builder(writer: new PngWriter());
-        $result = $builder->build(
-            data: $data,
-            size: $size,
-            margin: 10,
-        );
+        try {
+            $builder = new Builder(writer: new PngWriter());
+            $result = $builder->build(
+                data: $data,
+                size: $size,
+                margin: 10,
+            );
 
-        return $result->getDataUri();
+            return $result->getDataUri();
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 }
